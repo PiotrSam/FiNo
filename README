@@ -1,0 +1,52 @@
+
+ "First in Never out"
+
+FiNo versja 0.0.9.prebeta.ulralfa
+ 
+
+
+
+1. Instalacja:
+
+    - tar zxf FiNo-0.0.9.tar.gz
+    - cd FiNo; make
+    - ./FiNo      //-- uruchomienie gry
+
+
+2. Sterowanie HEROSEM: 
+
+
+	- strzalki (gora, dol, lewo, prawo)
+	- "s" postawienie scianki za Herosem
+	- "h" przycisk pomocy :]
+	- "q" wyjscie z gry
+
+
+3. Legenda:
+  
+
+  A.  Postacie i Bonusy:
+
+	- niebieskie "H"	- HERO 
+	- czerwone "G"		- GNOM 
+	- zielone $		- dolar [25]
+	- zolte # 		- diament [1]
+	
+  B.  Elementy dekoracji: 
+	
+	- fioletowy +    	- scianka
+	- zielona * 		- drzewo
+	- biale O lub o  	- kamien
+	- niebieska ~           - woda
+
+4. Zasady gry:
+  -Musisz wyzbierac 1/2 bonusow z planszy.
+  -Gnomy(ghosty) przeszkadzaja ci, ale takze zjadaja drzewa,
+   co umozliwia dotarcie do niedostepnych miejsc. 
+  -za 50$ a jesli nie masz kasy to za 1diamenta mozesz kupic sciane
+   i blokowac Gnomy(ghosty) i w pewnym stopniu nimi kierowac.
+  -Jeszcze nikt nie dotarl do 3'go levelu
+
+_________________________________________________________________
+
+Kontakt osobisty@lub.na.falach.eteru. :)
