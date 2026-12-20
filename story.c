@@ -4,7 +4,7 @@
 
 
 
-int story(char *filename, int x_off, int y_off)
+int story(const char *filename, int x_off, int y_off)
 {
   FILE *fp;
   int x, y;

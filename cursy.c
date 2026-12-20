@@ -96,7 +96,7 @@ attrset(COLOR_PAIR(COLOR_MAGENTA));
  refresh();
 }
 //------------------------------------------------------------------------------------------
-char msg_box(char *komunikat, bool pyt)   		//tworzenie tabelki
+char msg_box(const char *komunikat, bool pyt)   		//tworzenie tabelki
 {
 int i,dl;
 dl=strlen(komunikat);

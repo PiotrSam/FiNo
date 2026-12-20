@@ -25,6 +25,6 @@ int wczytaj_mape(char *filename, char map[YSIZE][XSIZE]);
 void pokaz_mape(char map[YSIZE][XSIZE]);
 void petla_h(void);					//petla obslugi sterowania herosem
 void petla_g(void);					//petla obslugi ghost'a
-char msg_box(char *komunikat, bool pyt);
+char msg_box(const char *komunikat, bool pyt);
 void help(void);
-int story(char *filename, int x,int y);
+int story(const char *filename, int x,int y);

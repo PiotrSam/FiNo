@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <stdio.h>
 #include <curses.h>
 #include <unistd.h>				/* potrzebny sleep() */
 #include <ctype.h>				/* potrzebny tolower() */
@@ -16,7 +17,7 @@ int main()
 start_nc();					//start_ncurs'ow
 
 
-if(COLS<80 | LINES<25)				//sprawdzenie czy wystarczajaca wielkosc ekranu
+if(COLS<80 || LINES<25)				//sprawdzenie czy wystarczajaca wielkosc ekranu
  {
  stop_nc();					//stop_ncurs'ow
  printf("Twoj terminal musi miec przynajmniej 25 linii i 80 kolumn!!!\n\n");

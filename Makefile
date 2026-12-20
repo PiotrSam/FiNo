@@ -2,20 +2,23 @@ GAME_OBJS = main.o file.o cursy.o petle.o story.o
 
 DESTDIR = .
 
-CC = g++
+CXX ?= g++
 #INSTALL = install
-CFLAGS = -s -Wall -O2
-LDFLAGS = -lncurses
+CXXFLAGS ?= -Wall -O2
+LDFLAGS ?= -s
+LDLIBS = -lncurses
 
+.PHONY: all clean
 all: FiNo
 
+$(GAME_OBJS): def.h
+file.o petle.o: klasa_hero.h
+
 %.o: %.c
-	$(CC) $(CFLAGS) -c $^ -o $@
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -x c++ -c $< -o $@
 
 FiNo: $(GAME_OBJS)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
-
-
+	$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 clean:
-	rm -f *.o FiNo
+	rm -f $(GAME_OBJS) FiNo
