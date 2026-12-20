@@ -1,30 +1,30 @@
 #define XSIZE 80
 #define YSIZE 25
-#define GECZ_DELAJ 1
+#define MAX_GNOMY 128
+#define GNOM_MS 600             // co ile milisekund ruszaja sie GNOMY
 
-extern int h_y_start,h_x_start;
-extern int g_y[128],g_x[128],g_delay;
+#define HEROS   'H'
+#define GNOM    'G'
+#define WODA    '~'
+#define SCIANA  '+'
+#define DRZEWO  '*'
+#define DIAMENT '#'
+#define DOLAR   '$'
+
 extern char mapa[YSIZE][XSIZE];
-extern char c_heros;
-extern char c_ghost;
-extern char c_powietrze;
-extern char c_woda;
-extern char c_sciana;
-extern char c_diament;
-extern char c_dolar;
-extern char c_droga1,c_droga2,c_droga3,c_droga4,c_droga5;
-extern char c_kamien1,c_kamien2;
-extern int sakwa,skrzynia,zycia,level;
-
-extern int g_number;
-extern int bonusy;
+extern int h_y, h_x, h_y_start, h_x_start;
+extern int g_y[MAX_GNOMY], g_x[MAX_GNOMY], g_number;
+extern char pod_g[MAX_GNOMY];
+extern int sakwa, skrzynia, zycia, level, pozostalo, scianka;
 
 void start_nc(void);
 void stop_nc(void);
-int wczytaj_mape(char *filename, char map[YSIZE][XSIZE]);
-void pokaz_mape(char map[YSIZE][XSIZE]);
-void petla_h(void);					//petla obslugi sterowania herosem
-void petla_g(void);					//petla obslugi ghost'a
-char msg_box(const char *komunikat, bool pyt);
+int wczytaj_mape(const char *filename);
+void pokaz_mape(void);
+const char *petla_h(int guzik);         //petla obslugi sterowania herosem
+const char *petla_g(void);              //petla obslugi ghost'a
+void na_start(void);
+int msg_box(const char *komunikat, int pyt);
+int koniec_gry(const char *komunikat);
 void help(void);
-int story(const char *filename, int x,int y);
+void story(const char *filename);

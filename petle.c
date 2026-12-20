@@ -1,91 +1,90 @@
 #include <stdlib.h>
 #include <curses.h>
-#include <unistd.h>
-
 #include "def.h"
-#include "klasa_hero.h"
-
-
-char za_herosem=c_powietrze;
-int h_y_start,h_x_start;
-hero hero0(0,0);
 
 //------------------------------------------------------------------------------------------
-void petla_h(void)					//petla obslugi sterowania herosem
+void na_start(void)                      //wraca na start
 {
-int guzik;
-guzik=getch();
-
-if(guzik=='q')
- if(msg_box("Czy napewno chcesz se wyjsc??? T/N",1)=='t') {stop_nc(); exit(0);}
- 
-if(guzik=='h') help();
-
-if(guzik=='s') 
- {
- if(sakwa>50) {sakwa-=50;  za_herosem=c_sciana;}
-  else if(skrzynia>1) {skrzynia--; za_herosem=c_sciana;}
- }
- 
-if(guzik==KEY_UP)	{ hero0.w_gore(za_herosem); za_herosem=c_powietrze;}
-if(guzik==KEY_DOWN) 	{ hero0.w_dol(za_herosem); za_herosem=c_powietrze;}
-if(guzik==KEY_LEFT)	{ hero0.w_lewo(za_herosem); za_herosem=c_powietrze;}
-if(guzik==KEY_RIGHT)	{ hero0.w_prawo(za_herosem); za_herosem=c_powietrze;}
-
-hero0.pokaz();
-  
+ mapa[h_y][h_x]=' ';
+ h_y=h_y_start;
+ h_x=h_x_start;
+ mapa[h_y][h_x]=HEROS;
+ scianka=0;
 }
 
 //------------------------------------------------------------------------------------------
-
-int kier;
-void petla_g()					//petla obslugi ghost'uf
+const char *petla_h(int guzik)            //petla obslugi sterowania herosem
 {
+ int x=h_x, y=h_y;
+ char pole;
 
-
-
-if(g_delay>5)
- {
- g_delay=0;
-
- kier=0;
-
-for(int i=g_number-1; i>=0; i--)
+ switch(guzik)
   {
-  int old_g_y=g_y[i];
-  int old_g_x=g_x[i]; 
- 
-  kier=rand()%4; 
-
-  if(kier==1) g_y[i]--;
-  if(kier==2) g_y[i]++;
-  if(kier==3) g_x[i]--;
-  if(kier==0) g_x[i]++;
-
-   if(mapa[g_y[i]][g_x[i]]==c_sciana||
-      mapa[g_y[i]][g_x[i]]==c_droga1|| 
-      mapa[g_y[i]][g_x[i]]==c_droga2||
-      mapa[g_y[i]][g_x[i]]==c_droga3||
-      mapa[g_y[i]][g_x[i]]==c_droga4||
-      mapa[g_y[i]][g_x[i]]==c_droga5|| 
-      mapa[g_y[i]][g_x[i]]==c_kamien1||
-      mapa[g_y[i]][g_x[i]]==c_kamien2||
-      mapa[g_y[i]][g_x[i]]==c_woda)
-    { 
-    g_y[i]=old_g_y; 
-    g_x[i]=old_g_x; 
-
-    }
-  if(mapa[g_y[i]][g_x[i]]==c_heros) 			//jesli wjedzie w cherosa
-   { 
-   zycia--; 
-   msg_box("AAAAAgrrr.....!!!",0);
-   sleep(2);					//czekaj 2sek z komunikatem
-   flushinp();					//wyczysc wejscie ze smieci otrzymanych
-   }						//podczas 2sek z kiborda
-
-  mapa[old_g_y][old_g_x]=c_powietrze;
-  mapa[g_y[i]][g_x[i]]=c_ghost;
+  case KEY_UP:    y--; break;
+  case KEY_DOWN:  y++; break;
+  case KEY_LEFT:  x--; break;
+  case KEY_RIGHT: x++; break;
+  case 's':
+  case 'S':
+   if(sakwa>=50 || skrzynia>=1) scianka=!scianka;
+   return NULL;
+  default: return NULL;
   }
- } 
+
+ if(x<0 || x>=XSIZE || y<1 || y>=YSIZE-1) return NULL;
+ pole=mapa[y][x];
+ if(pole==WODA) return "Bulbulbul... -1 live ;)";  //jak w wode
+ if(pole==GNOM) return "kunfu";                   //jak w ghosta
+ if(pole!=' ' && pole!=DIAMENT && pole!=DOLAR) return NULL;
+
+ // Za scianke placimy dopiero gdy HERO rzeczywiscie ruszy z miejsca.
+ if(scianka)
+  {
+  if(sakwa>=50) sakwa-=50;
+  else skrzynia--;
+  mapa[h_y][h_x]=SCIANA;
+  scianka=0;
+  }
+ else mapa[h_y][h_x]=' ';
+
+ if(pole==DIAMENT) { skrzynia++; pozostalo--; }
+ if(pole==DOLAR)   { sakwa+=25;  pozostalo--; }
+ h_y=y;
+ h_x=x;
+ mapa[y][x]=HEROS;
+ return NULL;
+}
+
+//------------------------------------------------------------------------------------------
+const char *petla_g(void)                //petla obslugi ghost'uf
+{
+ int i, x, y;
+ char pole;
+
+ for(i=g_number-1; i>=0; i--)
+  {
+  x=g_x[i];
+  y=g_y[i];
+  switch(rand()%4)
+   {
+   case 0: x++; break;
+   case 1: y--; break;
+   case 2: y++; break;
+   case 3: x--; break;
+   }
+
+  if(x<0 || x>=XSIZE || y<1 || y>=YSIZE-1) continue;
+  if(x==h_x_start && y==h_y_start) continue;  // zostaw wolne miejsce na powrot
+  pole=mapa[y][x];
+  if(pole==HEROS) return "AAAAAgrrr.....!!!"; //jesli wjedzie w cherosa
+  if(pole!=' ' && pole!=DRZEWO && pole!=DIAMENT && pole!=DOLAR) continue;
+
+  // GNOM zjada drzewo, ale tylko zaslania bonus.
+  mapa[g_y[i]][g_x[i]]=pod_g[i];
+  pod_g[i]=(pole==DRZEWO) ? ' ' : pole;
+  g_y[i]=y;
+  g_x[i]=x;
+  mapa[y][x]=GNOM;
+  }
+ return NULL;
 }

@@ -1,86 +1,114 @@
+#define _POSIX_C_SOURCE 200809L
 #include <stdlib.h>
 #include <stdio.h>
+#include <time.h>
 #include <curses.h>
-#include <unistd.h>				/* potrzebny sleep() */
-#include <ctype.h>				/* potrzebny tolower() */
 #include "def.h"
 
+int zycia, level;
 
-int g_delay=0;
-char mapa[YSIZE][XSIZE];
-int sakwa,skrzynia,zycia,level;
-int g_y[128],g_x[128];
-
-int main()
+//------------------------------------------------------------------------------------------
+static long long czas_ms(void)
 {
+ struct timespec t;
+ clock_gettime(CLOCK_MONOTONIC,&t);
+ return 1000LL*t.tv_sec + t.tv_nsec/1000000;
+}
 
-start_nc();					//start_ncurs'ow
-
-
-if(COLS<80 || LINES<25)				//sprawdzenie czy wystarczajaca wielkosc ekranu
- {
- stop_nc();					//stop_ncurs'ow
- printf("Twoj terminal musi miec przynajmniej 25 linii i 80 kolumn!!!\n\n");
- exit(1);
- }
-attrset(COLOR_PAIR(COLOR_MAGENTA));		//wybor podstawowej pary kolorow
-
- zycia=3;					//poczatkowe parametry
- level=5;					//
-
- story("STORY",3,3); refresh();			//czolowka (story duze)
- while(getch()==ERR);				//czeka na guzik
- erase();					//czysci ekran
-
-
-for(;;)
- {
- char levstr[64];
- sprintf(levstr, "level-data/level%d",level);	//buduje stringa levstr ze sciezlka do levela
- if(wczytaj_mape(levstr,mapa)!=0)		//wczytuje levela do mapa
-  {
-  stop_nc();
-  printf("Nie moge wczytac mapy, lub bledny format pliku mapy!!! \n\n");
-  exit(1);
-  }
- else 
-  {
-  sprintf(levstr, "level-data/level%d-story",level);   //buduje stringa z story do levelu
-  for(int a=-79;a<0;a++)    
-   {
-   erase();
-   story(levstr,a,0);  refresh();			//f-cja z pliku story.c
-   usleep(10);
-   }
-  sleep(2); 
-  while(getch()==ERR);					//czeka na keya
-  erase();
-  }
- 
-
-
+//------------------------------------------------------------------------------------------
+static int gra(void)
+{
+ int guzik, czekaj;
+ long long ruch_g=czas_ms()+GNOM_MS;
+ const char *trafienie;
 
  for(;;)
   {
-  petla_h();
-  g_delay++;						//opuznienie ghosta w stosunku do hero
-  petla_g();
-  pokaz_mape(mapa);
-  if (zycia==0)
+  pokaz_mape();
+  // Czekamy na klawisz najwyzej do najblizszego ruchu GNOMOW.
+  czekaj=(int)(ruch_g-czas_ms());
+  timeout(czekaj>0 ? czekaj : 0);        //ile czekan na znak po np.: getch()
+  guzik=getch();
+
+  switch(guzik)
    {
-   msg_box("Hmmm... jak by ci to powiedziec...",0);
-   int odp=(msg_box("NIE ZYJESZ!!!    grasz dalej??? T/N",1));
-   if(tolower(odp)=='n') {stop_nc(); exit(0);}
-   if(tolower(odp)=='t') {level=1; zycia=3; sakwa=0; skrzynia=0; bonusy=0;}
-   break;
+   case 'q':
+   case 'Q':
+    if(msg_box("Czy napewno chcesz se wyjsc??? T/N",1)) return 0;
+    break;
+   case 'h':
+   case 'H':
+    help();
+    break;
+   case 'p':
+   case 'P':
+    msg_box("PAUZA",0);
+    break;
+   default:
+    trafienie=petla_h(guzik);
+    if(pozostalo==0) return 1;
+
+    if(!trafienie && czas_ms()>=ruch_g)
+     {
+     trafienie=petla_g();
+     ruch_g=czas_ms()+GNOM_MS;
+     }
+    if(!trafienie) continue;
+
+    zycia--;                             //zabiera zycie
+    na_start();
+    pokaz_mape();
+    if(zycia==0) return koniec_gry(trafienie);
+    msg_box(trafienie,0);
    }
-  if ((skrzynia+(sakwa/50))>=bonusy/2) 
-   {
-   skrzynia=0;sakwa=0;
-   level++;
-   if(level==6) level=1;
-   break;
-   }
+  // Po zamknieciu okna GNOMY nie nadrabiaja straconego czasu.
+  ruch_g=czas_ms()+GNOM_MS;
   }
- }
+}
+
+//------------------------------------------------------------------------------------------
+int main(void)
+{
+ char levstr[64];
+
+ start_nc();                             //start_ncurs'ow
+ if(COLS<XSIZE || LINES<YSIZE)           //sprawdzenie czy wystarczajaca wielkosc ekranu
+  {
+  stop_nc();                             //stop_ncurs'ow
+  printf("Twoj terminal musi miec przynajmniej 25 linii i 80 kolumn!!!\n\n");
+  return 1;
+  }
+ srand((unsigned)time(NULL));
+ attrset(COLOR_PAIR(COLOR_MAGENTA));     //wybor podstawowej pary kolorow
+ story("STORY");                         //czolowka (story duze)
+
+ zycia=3;                                //poczatkowe parametry
+ level=1;
+ for(;;)
+  {
+  sprintf(levstr,"level-data/level%d",level);  //buduje stringa levstr ze sciezlka do levela
+  if(wczytaj_mape(levstr)!=0)                  //wczytuje levela do mapa
+   {
+   stop_nc();
+   printf("Nie moge wczytac mapy, lub bledny format pliku mapy!!! \n\n");
+   return 1;
+   }
+
+  sprintf(levstr,"level-data/level%d-story",level);  //buduje stringa z story do levelu
+  story(levstr);                               //f-cja z pliku story.c
+  if(!gra()) break;
+  if(zycia>0 && level==5)
+   {
+   pokaz_mape();
+   if(!msg_box("RADOSCI!!!... :]    5/5    grasz dalej??? T/N",1)) break;
+   }
+  if(zycia==0 || level==5)
+   {
+   level=1;
+   zycia=3;
+   }
+  else level++;
+  }
+ stop_nc();
+ return 0;
 }
