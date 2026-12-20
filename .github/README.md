@@ -2,7 +2,7 @@
 
 > -Jeszcze nikt nie dotarl do 3'go levelu
 
-Tak kończyły się zasady w [oryginalnym README](../README). Do przejścia są cztery plansze i piąta, bonusowa. Wersja na Linuksa zachowuje mapy i teksty gry z 2004 roku.
+Tak kończyły się zasady w [oryginalnym README](../README). Do przejścia są cztery plansze i piąta, bonusowa. Wersja **0.2.0** na Linuksa zachowuje mapy i teksty gry z 2004 roku.
 
 ![Pierwsza plansza FiNo. HERO zaczyna w lewym dolnym rogu, pod niebieską rzeką widać bank, a po mapie chodzi pięć gnomów.](FiNo.png)
 
@@ -14,16 +14,40 @@ Zbierz połowę bonusów z planszy. Na pierwszej wystarczy **15 z 30**. Każdy `
 
 ## Uruchomienie
 
-Potrzebujesz kompilatora C99, programu Make, nagłówków ncurses i terminala o wymiarach co najmniej **80 × 25**. Na Debianie i Ubuntu zależności zainstalujesz poleceniem `sudo apt install build-essential libncurses-dev`.
+Wybierz wydanie i uruchom jego polecenia w terminalu o wymiarach co najmniej **80 × 25**. Możesz przetestować obie wersje obok siebie. Każdy zestaw poleceń uruchom z tego samego katalogu nadrzędnego.
 
-Kompilację i grę uruchom w katalogu z plikami FiNo.
+Na Debianie i Ubuntu zainstaluj Git, kompilatory C i C++, Make oraz nagłówki ncurses.
 
 ```sh
-make
-./FiNo
+sudo apt install git build-essential libncurses-dev
 ```
 
+### FiNo 0.2.0 — wersja poprawiona
+
+[Wydanie v0.2.0](https://github.com/PiotrSam/FiNo/releases/tag/v0.2.0) zaczyna się na pierwszej planszy. Gra jest napisana w C99. Gnomy próbują wykonać krok co 600 ms, a czas gry zatrzymuje się podczas pauzy i czytania komunikatów.
+
+```sh
+git clone --depth 1 --branch v0.2.0 https://github.com/PiotrSam/FiNo.git FiNo-0.2.0 &&
+(cd FiNo-0.2.0 && make && ./FiNo)
+```
+
+### FiNo 0.1.1 — oryginał z 2004 roku
+
+[Wydanie v0.1.1](https://github.com/PiotrSam/FiNo/releases/tag/v0.1.1) startuje na piątej, bonusowej planszy. Gnomy poruszają się bardzo szybko. Pliki z rozszerzeniem `.c` zawierają C++. Poniższe polecenie kompiluje je bez zmian w źródłach, z pominięciem historycznego Makefile.
+
+```sh
+git clone --depth 1 --branch v0.1.1 https://github.com/PiotrSam/FiNo.git FiNo-0.1.1 &&
+(cd FiNo-0.1.1 &&
+ g++ -std=gnu++98 -Wno-write-strings -include stdio.h -x c++ \
+     main.c file.c cursy.c petle.c story.c -o FiNo -lncurses &&
+ ./FiNo)
+```
+
+Opcja `--branch` wybiera tag wydania. Komunikat Git o `detached HEAD` jest w tym przypadku normalny. Dopóki repozytorium jest prywatne, do pobrania gry potrzebujesz konta z dostępem do niego.
+
 ## Sterowanie
+
+Poniższe skróty dotyczą wersji **0.2.0**.
 
 | Klawisz | Działanie |
 | --- | --- |
